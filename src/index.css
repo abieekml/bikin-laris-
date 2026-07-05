@@ -1,0 +1,87 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", sans-serif;
+
+  --color-primary: #1A1A1A;
+  --color-primary-dark: #000000;
+  --color-primary-light: #F5F5F5;
+  --color-primary-mid: #333333;
+  --color-accent: #FFCC00;
+  --color-accent-hover: #E6B800;
+  --color-charcoal: #1A1A1A;
+  --color-light-gray: #F5F5F5;
+  --color-teal-brand: #0d7377;
+  --color-teal-light: #e0f5f5;
+  --color-coral: #e85d4a;
+  --color-coral-light: #fde8e5;
+  --color-bg: #FFFFFF;
+  --color-card: #FFFFFF;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-charcoal font-sans antialiased selection:bg-accent/30;
+  }
+}
+
+.glass-morphism {
+  @apply bg-white/80 backdrop-blur-md border border-white/20;
+}
+
+.link-card-glow {
+  @apply transition-all duration-300;
+}
+
+.link-card-glow:hover {
+  @apply shadow-[0_0_20px_rgba(255,204,0,0.15)] ring-1 ring-accent/20;
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@layer components {
+  .input-field {
+    @apply w-full bg-slate-50 border border-slate-200 rounded-2xl px-5 py-4 text-sm focus:bg-white focus:border-charcoal focus:ring-4 focus:ring-charcoal/5 outline-none transition-all;
+  }
+
+  .option-card {
+    @apply flex flex-col items-center justify-center gap-2 p-4 border-2 border-slate-100 rounded-2xl bg-slate-50 hover:bg-white hover:border-charcoal/20 hover:shadow-lg transition-all cursor-pointer text-slate-400 font-medium h-full;
+  }
+
+  .option-card.selected {
+    @apply bg-accent/5 border-accent text-charcoal shadow-md ring-4 ring-accent/5;
+  }
+
+  .btn-main {
+    @apply w-full py-4 bg-accent text-charcoal font-bold rounded-2xl shadow-xl shadow-accent/10 hover:bg-accent-hover hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:translate-y-0 disabled:shadow-none flex items-center justify-center text-sm gap-2;
+  }
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pulsate {
+  animation: pulsate 2s infinite;
+}
+
+@keyframes pulsate {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 0; }
+}
