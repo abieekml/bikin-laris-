@@ -35,6 +35,7 @@ import {
   Quote
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import qrisImg from './assets/qris.jpeg';
 
 // --- BRAND LOGO MONOGRAM ---
 export const BikinLarisOfficialLogo = ({ 
@@ -1522,7 +1523,7 @@ export default function App() {
                         onClick={() => setCurrentStep(4)}
                         className="btn-main mt-4"
                       >
-                        Lanjut: Konfirmasi DP <ChevronRight size={18} className="stroke-[2.5]" />
+                        Lanjut: Konfirmasi Pembayaran <ChevronRight size={18} className="stroke-[2.5]" />
                       </button>
                     </div>
                   </motion.div>
@@ -1533,21 +1534,17 @@ export default function App() {
                   <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
                     <div className="text-center mb-6">
                       <span className="text-4xl mb-2 block">💳</span>
-                      <h2 className="font-display font-black text-2xl text-charcoal">Pembayaran DP</h2>
+                      <h2 className="font-display font-black text-2xl text-charcoal">Pembayaran </h2>
                       <p className="text-slate-400 text-xs mt-1">Scan QRIS BikinLaris untuk amankan slot Anda</p>
                     </div>
 
                     <div className="bg-slate-50 border border-slate-100 rounded-2xl p-5 mb-6 text-center">
-                      <div className="mb-3">
-                        <p className="font-display font-black text-charcoal text-sm">BikinLaris Digital Agency</p>
-                        <p className="text-[9px] text-slate-400 uppercase tracking-widest font-bold">NMID: ID1026515785289</p>
-                      </div>
                       
                       <div className="bg-white p-3 rounded-xl shadow-md inline-block mb-3 border border-slate-100 ring-4 ring-accent/5">
                         <img 
-                          src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://wa.me/6281919573190" 
-                          alt="QRIS BikinLaris" 
-                          className="w-36 h-36 object-contain" 
+                          src={qrisImg}
+                          alt="QRIS Pembayaran" 
+                          className="w-64 h-auto mx-auto" 
                         />
                       </div>
                       <p className="text-[10px] text-slate-500 font-bold">Pindai QR menggunakan GoPay, DANA, OVO, ShopeePay atau M-Banking</p>
@@ -1609,7 +1606,7 @@ export default function App() {
                             Mengirim Data...
                           </div>
                         ) : (
-                          <>Kirim Form &amp; Bukti DP</>
+                          <>Kirim Form &amp; Bukti Pembayaran</>
                         )}
                       </button>
                       
@@ -1650,7 +1647,7 @@ export default function App() {
                               `📅 Rencana Pelaksanaan: ${formData.jadwal === 'Lainnya' ? formData.jadwalLain : formData.jadwal}\n` +
                               `💵 Total Estimasi: *${formatRupiah(calculateTotal())}*\n` +
                               `============================\n\n` +
-                              `Saya sudah mengunggah struk bukti DP ke sistem web. Mohon verifikasi slot jadwal saya. Terimakasih banyak! 🙏`
+                              `Saya sudah mengunggah struk bukti Pembayaran ke sistem web. Mohon verifikasi slot jadwal saya. Terimakasih banyak! 🙏`
                             );
                             window.open(`https://wa.me/${WA_NUMBER}?text=${text}`, '_blank');
                           }}
