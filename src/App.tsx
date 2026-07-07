@@ -32,10 +32,13 @@ import {
   Layers,
   HeartHandshake,
   Star,
-  Quote
+  Quote,
+  Plus,
+  MessageSquare
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import qrisImg from './assets/qris.jpeg';
+import videoBayar from './assets/video-pembayaran.mp4';
 
 // --- BRAND LOGO MONOGRAM ---
 export const BikinLarisOfficialLogo = ({ 
@@ -201,6 +204,69 @@ export default function App() {
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [file, setFile] = useState<File | null>(null);
   const [fileBase64, setFileBase64] = useState<string>('');
+
+  // Custom testimonials states
+  const [customTestimonials, setCustomTestimonials] = useState<Array<{
+    name: string;
+    role: string;
+    sectors: string;
+    scale: string;
+    text: string;
+    rating?: number;
+  }>>(() => {
+    try {
+      const saved = localStorage.getItem('bikinlaris_custom_testimonials');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [isTestiModalOpen, setIsTestiModalOpen] = useState(false);
+  const [newTesti, setNewTesti] = useState({
+    name: '',
+    role: '',
+    sectors: '',
+    scale: 'Skala Mikro',
+    text: '',
+    rating: 5,
+  });
+
+  const handleAddTestimonial = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTesti.name || !newTesti.role || !newTesti.sectors || !newTesti.text) {
+      alert('Mohon lengkapi semua data testimoni Anda.');
+      return;
+    }
+
+    const updated = [{ ...newTesti }, ...customTestimonials];
+    setCustomTestimonials(updated);
+    try {
+      localStorage.setItem('bikinlaris_custom_testimonials', JSON.stringify(updated));
+    } catch (err) {
+      console.error('Failed to save testimonial to localStorage', err);
+    }
+
+    // Reset and close modal
+    setNewTesti({
+      name: '',
+      role: '',
+      sectors: '',
+      scale: 'Skala Mikro',
+      text: '',
+      rating: 5,
+    });
+    setIsTestiModalOpen(false);
+  };
+
+  const handleRemoveCustomTestimonial = (indexToRemove: number) => {
+    const updated = customTestimonials.filter((_, idx) => idx !== indexToRemove);
+    setCustomTestimonials(updated);
+    try {
+      localStorage.setItem('bikinlaris_custom_testimonials', JSON.stringify(updated));
+    } catch (err) {
+      console.error('Failed to update localStorage', err);
+    }
+  };
 
   // Landing page interactive state
   const [selectedScale, setSelectedScale] = useState<SkalaUMKM>('UMKM Mikro');
@@ -1067,6 +1133,13 @@ export default function App() {
             <p className="text-slate-500 text-xs sm:text-sm leading-relaxed">
               Dengarkan kisah sukses langsung dari rekan-rekan UMKM yang telah memotong inefisiensi biaya operasional dan melipatgandakan kecepatan pelayanan bersama kami.
             </p>
+            <button
+              onClick={() => setIsTestiModalOpen(true)}
+              className="inline-flex items-center gap-2 bg-charcoal hover:bg-charcoal/90 active:scale-95 text-white font-black text-xs uppercase tracking-wider px-6 py-3.5 rounded-2xl shadow-xl transition-all cursor-pointer border border-white/10"
+            >
+              <MessageSquare size={16} className="text-accent" />
+              Tulis Testimoni Anda
+            </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -1091,50 +1164,90 @@ export default function App() {
                 sectors: 'Jasa & Bengkel',
                 scale: 'Skala Menengah',
                 text: 'Awalnya saya tidak paham pentingnya Google Maps untuk bengkel. Setelah dibantu tim BikinLaris, ternyata dampaknya besar pelanggan yang cari bengkel motor terdekat sekarang gampang menemukan kami, lengkap dengan rute dan jam bukanya. Hasilnya terasa banget di jumlah pelanggan baru.'
-              }
-            ].map((testi, idx) => (
-              <div 
-                key={idx}
-                className="border-4 border-slate-100 rounded-[28px] p-8 transition-all flex flex-col relative overflow-hidden bg-white hover:border-accent hover:shadow-2xl hover:shadow-accent/5 hover:translate-y-[-4px]"
+              },
+              ...(Array.isArray(customTestimonials) ? customTestimonials : [])
+            ].map((testi, idx) => {
+              if (!testi) return null;
+              const isCustom = idx >= 3;
+              const name = testi.name || 'Anonim';
+              const role = testi.role || 'Rekan UMKM';
+              const sectors = testi.sectors || 'Lainnya';
+              const scale = testi.scale || 'Skala Mikro';
+              const text = testi.text || '';
+              const starRating = testi.rating ?? 5;
+
+              return (
+                <div 
+                  key={idx}
+                  className="border-4 border-slate-100 rounded-[28px] p-8 transition-all flex flex-col relative overflow-hidden bg-white hover:border-accent hover:shadow-2xl hover:shadow-accent/5 hover:translate-y-[-4px]"
               >
-                {/* Quote Icon Background Decor */}
-                <div className="absolute right-6 top-6 text-slate-100 pointer-events-none">
-                  <Quote size={40} className="stroke-[1.5]" />
-                </div>
+           {/* Action / Quote Icon Background Decor */}
+           {isCustom ? (
+                    <button
+                      onClick={() => handleRemoveCustomTestimonial(idx - 3)}
+                      className="absolute right-6 top-6 w-8 h-8 rounded-full bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all flex items-center justify-center border border-red-100 shadow-sm z-10 cursor-pointer"
+                      title="Hapus Testimoni Anda"
+                    >
+                      <X size={14} className="stroke-[2.5]" />
+                    </button>
+                  ) : (
+                    <div className="absolute right-6 top-6 text-slate-100 pointer-events-none">
+                      <Quote size={40} className="stroke-[1.5]" />
+                    </div>
+                  )}
 
-                <div className="mb-6">
-                  <h3 className="font-display font-black text-lg text-charcoal leading-tight">{testi.name}</h3>
-                  <p className="text-slate-400 text-xs font-bold mt-1">{testi.role}</p>
-                </div>
-
-                <div className="h-0.5 bg-slate-50 w-full mb-6" />
-
-                <div className="space-y-4 flex-1">
-                  <div className="flex items-center gap-1">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} size={14} className="text-accent fill-accent stroke-[1.5]" />
-                    ))}
+                  <div className="mb-6">
+                    <h3 className="font-display font-black text-lg text-charcoal leading-tight flex items-center gap-2">
+                      {name}
+                      {isCustom && (
+                        <span className="px-2 py-0.5 bg-accent text-charcoal text-[8px] font-black rounded-full uppercase tracking-widest">
+                          Milik Anda
+                        </span>
+                      )}
+                    </h3>
+                    <p className="text-slate-400 text-xs font-bold mt-1">{role}</p>
                   </div>
-                  <p className="text-slate-600 text-xs sm:text-sm leading-relaxed font-medium italic">
-                    "{testi.text}"
-                  </p>
-                </div>
 
-                <div className="mt-8 pt-6 border-t border-slate-50 flex items-center justify-between text-xs">
-                  <div>
-                    <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider">Sektor Bisnis</p>
-                    <p className="font-black text-charcoal mt-0.5">{testi.sectors}</p>
+                  <div className="h-0.5 bg-slate-50 w-full mb-6" />
+
+                  <div className="space-y-4 flex-1">
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, i) => {
+                        return (
+                          <Star 
+                          key={i} 
+                          size={14} 
+                          style={{
+                            color: i < starRating ? '#FFCC00' : '#E2E8F0',
+                            fill: i < starRating ? '#FFCC00' : '#F1F5F9'
+                          }}
+                          className="stroke-[1.5]" 
+                          />
+                        );
+                      })}
+                    </div>
+                    <p className="text-slate-600 text-xs sm:text-sm leading-relaxed font-medium italic">
+                      "{text}"
+                    </p>
                   </div>
-                  <span className="px-3 py-1 bg-slate-50 border border-slate-100 text-slate-500 font-black text-[9px] rounded-xl uppercase tracking-wider">
-                    {testi.scale}
-                  </span>
+
+                  <div className="mt-8 pt-6 border-t border-slate-50 flex items-center justify-between text-xs">
+                    <div>
+                      <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider">Sektor Bisnis</p>
+                      <p className="font-black text-charcoal mt-0.5">{sectors}</p>
+                    </div>
+                    <span className="px-3 py-1 bg-slate-50 border border-slate-100 text-slate-500 font-black text-[9px] rounded-xl uppercase tracking-wider">
+                      {scale}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
         </div>
       </section>
+
 
       {/* FINAL CALL TO ACTION */}
       <section className="py-24 px-6 bg-charcoal text-white relative overflow-hidden">
@@ -1550,6 +1663,18 @@ export default function App() {
                       <p className="text-[10px] text-slate-500 font-bold">Pindai QR menggunakan GoPay, DANA, OVO, ShopeePay atau M-Banking</p>
                     </div>
 
+                      <div className="mt-4 text-center">
+                      <p className="text-xs text-slate-500 mb-2 font-medium">📋 Tonton Video Panduan Pembayaran Di Bawah Ini:</p>
+                      <div className="bg-black rounded-xl overflow-hidden shadow-lg border border-slate-200 max-w-xs mx-auto">
+                        <video 
+                            src={videoBayar} 
+                            controls
+                            loop 
+                            className="w-full h-auto"
+                          />
+                      </div>
+                    </div>
+
                     <div className="space-y-5">
                       <InputGroup label="Upload Bukti Pembayaran" required>
                         <label className={`w-full group cursor-pointer border-2 border-dashed rounded-2xl p-6 transition-all flex flex-col items-center gap-2 bg-slate-50 ${file ? 'border-accent bg-accent/5' : 'border-slate-200 hover:border-accent'}`}>
@@ -1672,6 +1797,132 @@ export default function App() {
                 )}
 
               </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+ {/* TESTIMONIAL SUBMISSION MODAL */}
+ <AnimatePresence>
+        {isTestiModalOpen && (
+          <div className="fixed inset-0 bg-charcoal/60 backdrop-blur-sm z-50 flex items-end justify-center md:items-center">
+            {/* Modal backdrop closer */}
+            <div className="absolute inset-0 cursor-pointer" onClick={() => setIsTestiModalOpen(false)} />
+
+            <motion.div
+              initial={{ y: '100%', opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: '100%', opacity: 0 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className="w-full max-w-lg bg-white rounded-t-[32px] md:rounded-[32px] max-h-[95vh] overflow-hidden flex flex-col relative shadow-2xl z-10 border border-slate-100"
+            >
+              {/* Modal Header */}
+              <div className="p-6 border-b border-slate-50 flex items-center justify-between">
+                <div>
+                  <h3 className="font-display font-black text-xl text-charcoal">Tulis Testimoni Anda</h3>
+                  <p className="text-slate-400 text-xs mt-0.5 font-bold">Bagikan pengalaman sukses Anda bersama BikinLaris</p>
+                </div>
+                <button 
+                  onClick={() => setIsTestiModalOpen(false)}
+                  className="w-10 h-10 bg-slate-50 hover:bg-slate-100 rounded-full flex items-center justify-center text-slate-500 transition-colors shadow-sm cursor-pointer border border-slate-100"
+                >
+                  <X size={20} className="stroke-[2.5]" />
+                </button>
+              </div>
+
+              {/* Form Content */}
+              <form onSubmit={handleAddTestimonial} className="p-6 overflow-y-auto space-y-4 max-h-[70vh]">
+                <InputGroup label="Nama Lengkap" required>
+                  <input
+                    type="text"
+                    required
+                    value={newTesti.name}
+                    onChange={(e) => setNewTesti({ ...newTesti, name: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 focus:border-accent focus:bg-white rounded-2xl px-5 py-3.5 text-xs font-semibold text-charcoal transition-all placeholder:text-slate-400 focus:outline-none"
+                    placeholder="Contoh: Budi Santoso"
+                  />
+                </InputGroup>
+
+                <InputGroup label="Nama Usaha / Peran Jabatan" required>
+                  <input
+                    type="text"
+                    required
+                    value={newTesti.role}
+                    onChange={(e) => setNewTesti({ ...newTesti, role: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 focus:border-accent focus:bg-white rounded-2xl px-5 py-3.5 text-xs font-semibold text-charcoal transition-all placeholder:text-slate-400 focus:outline-none"
+                    placeholder="Contoh: Pemilik Toko Kelontong Berkah"
+                  />
+                </InputGroup>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <InputGroup label="Sektor Bisnis" required>
+                    <input
+                      type="text"
+                      required
+                      value={newTesti.sectors}
+                      onChange={(e) => setNewTesti({ ...newTesti, sectors: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-accent focus:bg-white rounded-2xl px-5 py-3.5 text-xs font-semibold text-charcoal transition-all placeholder:text-slate-400 focus:outline-none"
+                      placeholder="Contoh: Retail & Kelontong"
+                    />
+                  </InputGroup>
+
+                  <InputGroup label="Skala Usaha" required>
+                    <select
+                      value={newTesti.scale}
+                      onChange={(e) => setNewTesti({ ...newTesti, scale: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-accent focus:bg-white rounded-2xl px-5 py-3.5 text-xs font-semibold text-charcoal transition-all focus:outline-none cursor-pointer"
+                    >
+                      <option value="Skala Mikro">Skala Mikro</option>
+                      <option value="Skala Kecil">Skala Kecil</option>
+                      <option value="Skala Menengah">Skala Menengah</option>
+                    </select>
+                  </InputGroup>
+                </div>
+
+                <InputGroup label="Rating Kepuasan Anda" required>
+                  <div className="flex items-center gap-2 py-1">
+                    {[1, 2, 3, 4, 5].map((starVal) => (
+                      <button
+                        key={starVal}
+                        type="button"
+                        onClick={() => setNewTesti({ ...newTesti, rating: starVal })}
+                        className="p-1 hover:scale-125 active:scale-95 transition-all cursor-pointer focus:outline-none"
+                        title={`${starVal} Bintang`}
+                      >
+                        <Star
+                          size={28}
+                          style={{
+                            color: starVal <= newTesti.rating ? '#FFCC00' : '#E2E8F0',
+                            fill: starVal <= newTesti.rating ? '#FFCC00' : '#F1F5F9'
+                          }}
+                          className="transition-all stroke-[1.5]"
+                        />
+                      </button>
+                    ))}
+                    <span className="text-slate-500 text-xs font-black ml-2 bg-slate-50 border border-slate-100 px-2.5 py-1 rounded-lg">
+                      {newTesti.rating} / 5 Bintang
+                    </span>
+                  </div>
+                </InputGroup>
+
+                <InputGroup label="Isi Testimoni" required>
+                  <textarea
+                    required
+                    rows={4}
+                    value={newTesti.text}
+                    onChange={(e) => setNewTesti({ ...newTesti, text: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 focus:border-accent focus:bg-white rounded-2xl px-5 py-3.5 text-xs font-semibold text-charcoal transition-all placeholder:text-slate-400 focus:outline-none resize-none"
+                    placeholder="Tuliskan pengalaman positif Anda..."
+                  />
+                </InputGroup>
+
+                <button 
+                  type="submit"
+                  className="btn-main mt-4 relative overflow-hidden group w-full"
+                >
+                  Simpan Testimoni
+                </button>
+              </form>
             </motion.div>
           </div>
         )}
